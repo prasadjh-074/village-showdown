@@ -1,0 +1,19 @@
+{
+  "name": "village-showdown",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A first-to-five voxel rock, paper, scissors game.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "5.3.1",
+    "@fontsource/vt323": "5.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

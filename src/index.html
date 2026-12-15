@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#79bdf8" />
+    <title>Village Showdown · Rock Paper Scissors</title>
+    <link rel="icon" href="data:," />
+    <!-- STYLE -->
+  </head>
+  <body>
+    <main id="game" aria-labelledby="title" data-stage="ready">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <canvas id="postcard" hidden aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <h1 id="title"><img id="logo" alt="Village Showdown" width="134" height="49" /></h1>
+      <p id="guide" class="sr">
+        Play rock paper scissors against the villager. Pick a move below, or press 1, 2 or 3. First to
+        five points wins. A draw gives neither player a point.
+      </p>
+      <section id="hud" aria-label="Scoreboard">
+        <div id="score">
+          <img id="avatarYou" class="portrait" alt="" width="22" height="22" />
+          <div class="side player">
+            <div class="name">You</div>
+            <div class="gems" id="yourGems" aria-hidden="true"></div>
+          </div>
+          <div class="number" id="yourScore">0</div>
+          <div class="round"><span>Round</span><b id="round">1</b></div>
+          <div class="number" id="theirScore">0</div>
+          <div class="side merchant">
+            <div class="name">Villager</div>
+            <div class="gems" id="theirGems" aria-hidden="true"></div>
+          </div>
+          <img id="avatarRival" class="portrait" alt="" width="22" height="22" />
+        </div>
+        <div id="goal">
+          <svg class="cup" viewBox="0 0 16 14" aria-hidden="true">
+            <path fill="#8b4818" d="M0 1h16v5h-2v2h-3v1H9v2h3v2h1v1H3v-1h1v-2h3V9H5V8H2V6H0z" />
+            <path fill="#ffbb20" d="M3 0h10v1h3v4h-1v1h-1v1h-3v1H9v3h3v2H4v-2h3V8H5V7H2V6H1V5H0V1h3z" />
+            <path fill="#482116" d="M1 2h2v2h1v2H3V5H2V4H1zm14 0h-2v2h-1v2h1V5h1V4h1z" />
+            <path fill="#fff28c" d="M4 1h2v4H4zm2 5h2v1H6zm-2 5h5v1H4z" />
+          </svg>
+          <span>First to 5</span>
+        </div>
+      </section>
+      <div id="tools" role="group" aria-label="Game controls">
+        <button
+          type="button"
+          id="audio"
+          class="tool"
+          aria-label="Sound"
+          aria-pressed="true"
+          aria-keyshortcuts="M"
+          data-tip="Mute"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1z" />
+            <path
+              class="on"
+              d="M9 5h2v1h1v4h-1v1H9V9h1V7H9zm3-3h1v1h1v1h1v2h1v4h-1v2h-1v1h-1v1h-1v-2h1v-2h1V6h-1V4h-1z"
+            />
+            <path
+              class="off"
+              d="M10 5h2v1h1v1h1V6h1V5h1v3h-1v1h1v2h-2v-1h-1V9h-1v1h-1v1H9V9h1V8h1V7h-1z"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="fullscreen"
+          class="tool"
+          aria-label="Fullscreen"
+          aria-pressed="false"
+          aria-keyshortcuts="F"
+          data-tip="Fullscreen"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path class="off" d="M1 1h6v2H3v4H1zm8 0h6v6h-2V3H9zM1 9h2v4h4v2H1zm12 0h2v6H9v-2h4z" />
+            <path class="on" d="M4 1h2v5H1V4h3zm6 0h2v3h3v2h-5zM1 10h5v5H4v-3H1zm9 0h5v2h-3v3h-2z" />
+          </svg>
+        </button>
+        <button type="button" id="restart" class="tool" aria-label="Reset match" data-tip="Reset match">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M1 2h2v2h1V3h1V2h6v1h2v1h1v2h1v5h-1v2h-2v1h-2v1H6v-1H4v-1H3v-1H2v-2h3v1h1v1h5v-1h1V6h-1V5H6v1h1v1h1v1H1z"
+            />
+          </svg>
+        </button>
+      </div>
+      <div id="speech" hidden aria-hidden="true"></div>
+      <div class="pick yourPick" hidden aria-hidden="true">
+        <div class="itemImage"></div>
+        <span>You</span>
+      </div>
+      <div class="pick merchantPick" hidden aria-hidden="true">
+        <div class="itemImage"></div>
+        <span>Villager</span>
+      </div>
+      <div id="effects" aria-hidden="true"></div>
+      <div class="play">
+        <div id="prompt" aria-hidden="true">
+          <i class="spark"></i><strong id="call">Choose your move</strong><i class="spark"></i>
+        </div>
+        <div id="moves" role="group" aria-label="Choose your move" aria-describedby="guide">
+          <button type="button" class="slot" aria-label="Rock" aria-keyshortcuts="1">
+            <span class="inside"
+              ><kbd>1</kbd><span class="collectible"><img width="32" height="32" alt="" /></span
+              ><span class="label">Rock</span></span
+            >
+          </button>
+          <button type="button" class="slot" aria-label="Paper" aria-keyshortcuts="2">
+            <span class="inside"
+              ><kbd>2</kbd><span class="collectible"><img width="32" height="32" alt="" /></span
+              ><span class="label">Paper</span></span
+            >
+          </button>
+          <button type="button" class="slot" aria-label="Scissors" aria-keyshortcuts="3">
+            <span class="inside"
+              ><kbd>3</kbd><span class="collectible"><img width="32" height="32" alt="" /></span
+              ><span class="label">Scissors</span></span
+            >
+          </button>
+        </div>
+        <div id="again" hidden>
+          <div id="finalScore"></div>
+          <button type="button" id="rematch">
+            <svg viewBox="0 0 12 14" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h2v1h2v1h2v2h2v1h2v1h2v2h-2v1H8v1H6v2H4v1H2v1H0z" />
+            </svg>
+            Rematch
+          </button>
+        </div>
+      </div>
+      <div id="notice" aria-hidden="true" hidden></div>
+      <div class="sr" id="status" aria-atomic="true" role="status"></div>
+      <noscript>This game needs JavaScript enabled to play.</noscript>
+    </main>
+    <!-- SCRIPT -->
+    <!-- LICENSES -->
+  </body>
+</html>
