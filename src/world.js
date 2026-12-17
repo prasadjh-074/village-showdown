@@ -114,7 +114,14 @@ export function world(canvas, sources) {
   }
   if (!renderer) useCPU();
   const dust = pollen(scene);
-  const hand = playerArm(camera, mats);
+  let hand = playerArm(camera, mats);
+  function dress(own, other = 0) {
+    hand.removeFromParent();
+    hand.traverse((object) => object.geometry?.dispose());
+    hand = playerArm(camera, mats, own);
+    rival.dress(other);
+    shadowTime = -1000;
+  }
   let aspect = 1,
     w = 0,
     h = 0,
@@ -210,5 +217,5 @@ export function world(canvas, sources) {
     renderer.render(scene, camera);
     items.show(game, anim, still);
   }
-  return { resize, render };
+  return { resize, render, dress };
 }

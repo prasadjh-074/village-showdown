@@ -1,9 +1,9 @@
 {
   "name": "village-showdown",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "A first-to-five voxel rock, paper, scissors game.",
+  "description": "A voxel rock paper scissors game with offline solo matches and two-player team codes.",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs"
@@ -11,6 +11,8 @@
   "dependencies": {
     "@fontsource/press-start-2p": "5.3.1",
     "@fontsource/vt323": "5.3.1",
+    "@noble/hashes": "2.5.0",
+    "peerjs": "1.5.5",
     "three": "0.180.0"
   },
   "devDependencies": {

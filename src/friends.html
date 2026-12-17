@@ -1,0 +1,142 @@
+<!-- Two-player controls share the original HUD and keyboard focus order. -->
+<button id="friends" class="slab green" type="button" aria-haspopup="dialog" aria-keyshortcuts="P">
+  <svg viewBox="0 0 24 16" aria-hidden="true">
+    <path fill="#fee889" d="M14 1h7v7h-7zm1 9h7v1h2v5h-7v-5h-2z" />
+    <path d="M4 0h8v8H4zM2 10h12v1h2v5H0v-5h2z" />
+    <path fill="#29564e" d="M5 4h2v2H5zm4 0h2v2H9zm6 0h1v2h-1zm4 0h1v2h-1z" />
+  </svg>
+  <span>Play a friend</span>
+</button>
+<div id="quick" role="group" aria-label="Quick chat" hidden></div>
+<dialog id="lobby" aria-labelledby="lobbyTitle">
+  <div id="panel">
+    <header class="plank">
+      <img id="crest" alt="" width="44" height="44" />
+      <h2 id="lobbyTitle">Play a friend</h2>
+      <button id="closeLobby" class="tool" type="button" aria-label="Close dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 1h3v2h2v2h2V3h2V1h3v4h-2v2h-2v2h2v2h2v4h-3v-2H9v-2H7v2H5v2H2v-4h2V9h2V7H4V5H2z" />
+        </svg>
+      </button>
+    </header>
+    <div class="parchment">
+      <div id="setup">
+        <div class="profileRow">
+          <div>
+            <label for="nickname">Nickname</label>
+            <div class="inline">
+              <input
+                id="nickname"
+                maxlength="8"
+                aria-describedby="nickHint"
+                autocomplete="off"
+                autocapitalize="words"
+                spellcheck="false"
+              />
+              <button
+                type="button"
+                id="shuffle"
+                class="slab"
+                aria-label="Random nickname"
+                title="Random nickname"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1z" />
+                  <path fill="#39354c" d="M3 3h3v3H3zm7 0h3v3h-3zM7 7h2v2H7zM3 10h3v3H3zm7 0h3v3h-3z" />
+                </svg>
+              </button>
+            </div>
+            <span class="sr" id="nickHint">Up to 8 letters, numbers, underscores or dashes.</span>
+          </div>
+          <div>
+            <span id="hatLabel">Pick a hat</span>
+            <div id="hats" role="group" aria-labelledby="hatLabel"></div>
+          </div>
+        </div>
+        <div class="rules">
+          <span id="rulesLabel">First to</span>
+          <div id="targets" role="group" aria-labelledby="rulesLabel">
+            <button type="button" aria-pressed="false">3</button>
+            <button type="button" aria-pressed="true">5</button>
+            <button type="button" aria-pressed="false">7</button>
+          </div>
+          <span>points</span>
+        </div>
+        <button type="button" id="host" class="slab green wide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" /></svg
+          >Create room
+        </button>
+        <form id="joinForm">
+          <label id="joinLabel" class="separator" for="team">Or join with a team code</label>
+          <div class="inline">
+            <input
+              id="team"
+              placeholder="TEAM CODE"
+              aria-label="Team code"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="20"
+              enterkeyhint="go"
+            />
+            <button type="submit" id="join" class="slab">Join</button>
+          </div>
+        </form>
+      </div>
+      <div id="connecting" hidden>
+        <div class="loading" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div id="connectingTitle" role="status">Creating room…</div>
+        <button class="slab" type="button" id="cancel">Cancel</button>
+      </div>
+      <div id="table" hidden>
+        <div id="invite">
+          <label for="code">Team code</label>
+          <div class="inline">
+            <input readonly id="code" spellcheck="false" aria-label="Team code" />
+            <button class="slab" id="copy" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M0 4h11v12H0zM2 6v8h7V6zM4 0h12v12h-3v-2h1V2H6v1H4z" /></svg
+              ><span>Copy</span>
+            </button>
+          </div>
+          <div id="sendFile">
+            <span>Friend needs the game?</span>
+            <button class="textButton" id="download" type="button">Save invite file</button>
+          </div>
+        </div>
+        <div class="separator" id="matchRules"></div>
+        <div class="versus">
+          <div class="seat" id="youSeat">
+            <img width="54" height="54" alt="" />
+            <b></b><span></span>
+          </div>
+          <strong>VS</strong>
+          <div class="seat" id="friendSeat">
+            <img width="54" height="54" alt="" />
+            <i aria-hidden="true">?</i>
+            <b></b><span></span>
+          </div>
+        </div>
+        <div id="roomInfo" role="status"></div>
+        <div id="history" hidden>
+          <div class="separator">Recent rounds</div>
+          <div id="rounds"></div>
+        </div>
+        <button class="slab green wide" id="ready" type="button">Ready up</button>
+        <button class="slab green wide" id="back" type="button">Back to game</button>
+        <button class="slab green wide" id="retry" type="button">Reconnect</button>
+        <div id="leaveOptions">
+          <button type="button" class="textButton" id="leave">Leave room</button>
+        </div>
+        <div id="confirmExit" hidden>
+          <p>Leave and end the match for both players?</p>
+          <div class="inline">
+            <button class="slab" id="stay" type="button">Stay</button>
+            <button class="slab red" id="exit" type="button">Leave room</button>
+          </div>
+        </div>
+      </div>
+      <div id="feedback" role="status" hidden></div>
+    </div>
+  </div>
+</dialog>

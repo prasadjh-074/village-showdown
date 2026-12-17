@@ -1,3 +1,4 @@
+import { outfits } from './outfits.js';
 import { Batch, group, clamp, smooth } from './voxels.js';
 
 const skin = 0xf2a36e,
@@ -8,9 +9,6 @@ const dark = 0x42201a,
   hair = 0x703822,
   chestnut = 0x8c4423,
   brow = 0x47221a;
-const teal = 0x128377,
-  lightTeal = 0x1cb399,
-  deepTeal = 0x0b534e;
 const gold = 0xffb52a,
   lemon = 0xffec8f,
   bronze = 0xad591c;
@@ -20,29 +18,30 @@ const red = 0xce3524,
 const leather = 0x864221;
 const tableY = 1.38;
 
-function hat(parent, brushes) {
+function hat(parent, brushes, skin) {
+  const dye = outfits[skin];
   const pivot = group(parent, 0, 0.361, 0);
   pivot.rotation.z = -0.042;
   const h = new Batch();
   // Woven, terraced brim and crown.
-  h.box(0, -0.019, 0, 1.39, 0.084, 1.115, 0x9c4f1a, 'straw');
-  h.box(0, 0.014, 0, 1.56, 0.091, 0.948, 0xd78a25, 'straw', 0.75);
-  h.box(0, 0.014, 0.007, 1.438, 0.091, 1.09, 0xe39b34, 'straw', 0.71);
-  h.box(0, 0.014, 0.009, 1.3, 0.091, 1.206, 0xe8a139, 'straw', 0.76);
-  h.box(0, 0.071, 0, 1.57, 0.056, 0.972, 0xffcb55, 'straw');
-  h.box(0, 0.071, 0.007, 1.452, 0.056, 1.098, 0xffdc67, 'straw');
-  h.box(0, 0.071, 0.009, 1.317, 0.056, 1.216, 0xffd762, 'straw');
-  h.box(0, 0.177, 0, 1.021, 0.225, 0.891, 0xf0aa36, 'straw', 0.8);
-  h.box(0, 0.296, 0, 0.943, 0.074, 0.83, 0xfbc950, 'straw', 0.86);
-  h.box(0, 0.334, 0, 0.822, 0.04, 0.719, 0xffdf7a, 'straw');
-  h.box(0, 0.157, 0, 1.055, 0.121, 0.922, 0x84211d, 'cloth');
-  h.box(0, 0.181, 0, 1.069, 0.083, 0.935, 0xe23b25, 'cloth');
-  h.box(0, 0.216, 0, 1.073, 0.024, 0.94, 0xf76533);
+  h.box(0, -0.019, 0, 1.39, 0.084, 1.115, skin ? dye.hat[0] : 0x9c4f1a, 'straw');
+  h.box(0, 0.014, 0, 1.56, 0.091, 0.948, skin ? dye.hat[0] : 0xd78a25, 'straw', 0.75);
+  h.box(0, 0.014, 0.007, 1.438, 0.091, 1.09, skin ? dye.hat[1] : 0xe39b34, 'straw', 0.71);
+  h.box(0, 0.014, 0.009, 1.3, 0.091, 1.206, skin ? dye.hat[1] : 0xe8a139, 'straw', 0.76);
+  h.box(0, 0.071, 0, 1.57, 0.056, 0.972, skin ? dye.hat[2] : 0xffcb55, 'straw');
+  h.box(0, 0.071, 0.007, 1.452, 0.056, 1.098, skin ? dye.hat[2] : 0xffdc67, 'straw');
+  h.box(0, 0.071, 0.009, 1.317, 0.056, 1.216, skin ? dye.hat[2] : 0xffd762, 'straw');
+  h.box(0, 0.177, 0, 1.021, 0.225, 0.891, skin ? dye.hat[1] : 0xf0aa36, 'straw', 0.8);
+  h.box(0, 0.296, 0, 0.943, 0.074, 0.83, skin ? dye.hat[1] : 0xfbc950, 'straw', 0.86);
+  h.box(0, 0.334, 0, 0.822, 0.04, 0.719, skin ? dye.hat[2] : 0xffdf7a, 'straw');
+  h.box(0, 0.157, 0, 1.055, 0.121, 0.922, dye.band[0], 'cloth');
+  h.box(0, 0.181, 0, 1.069, 0.083, 0.935, dye.band[1], 'cloth');
+  h.box(0, 0.216, 0, 1.073, 0.024, 0.94, dye.band[2]);
   for (const sign of [-1, 1]) {
-    h.box(sign * 0.56, 0.088, 0.369, 0.143, 0.061, 0.224, 0xffd65c, 'straw');
-    h.box(sign * 0.505, 0.111, 0.217, 0.07, 0.041, 0.13, 0xeb9d36, 'straw');
-    h.box(sign * 0.433, 0.044, 0.623, 0.131, 0.017, 0.008, 0xcc7721);
-    h.box(sign * 0.211, 0.047, 0.623, 0.081, 0.013, 0.008, 0xffef97);
+    h.box(sign * 0.56, 0.088, 0.369, 0.143, 0.061, 0.224, skin ? dye.hat[2] : 0xffd65c, 'straw');
+    h.box(sign * 0.505, 0.111, 0.217, 0.07, 0.041, 0.13, skin ? dye.hat[1] : 0xeb9d36, 'straw');
+    h.box(sign * 0.433, 0.044, 0.623, 0.131, 0.017, 0.008, skin ? dye.hat[0] : 0xcc7721);
+    h.box(sign * 0.211, 0.047, 0.623, 0.081, 0.013, 0.008, skin ? dye.hat[2] : 0xffef97);
   }
   // A brass pin with two stepped laurel leaves.
   h.box(0.386, 0.168, 0.491, 0.146, 0.151, 0.057, 0x9a501c);
@@ -72,6 +71,7 @@ function hat(parent, brushes) {
   h.box(0.524, 0.393, 0.49, 0.025, 0.135, 0.015, 0xa7e255);
   h.box(0.57, 0.501, 0.49, 0.022, 0.067, 0.015, 0xadf85c);
   h.mesh(pivot, brushes.lit);
+  return pivot;
 }
 
 function makeEye(parent, sign, brushes) {
@@ -160,11 +160,12 @@ function face(parent, brushes) {
     .box(0, -0.248, 0.498, 0.25, 0.049, 0.023, 0xfff2ce)
     .mesh(pivot, brushes.lit, false);
   const eyes = [makeEye(pivot, -1, brushes), makeEye(pivot, 1, brushes)];
-  hat(pivot, brushes);
+
   return { pivot, grin, eyes };
 }
 
-function torso(parent, brushes) {
+function torso(parent, brushes, skinIndex) {
+  const [deepTeal, teal, lightTeal] = outfits[skinIndex].coat;
   const b = new Batch();
   b.box(0, 1.14, -0.082, 1.057, 1.357, 0.665, deepTeal, 'cloth', 0.63);
   b.box(0, 1.614, -0.021, 1.049, 0.556, 0.711, teal, 'cloth', 0.78);
@@ -193,7 +194,7 @@ function torso(parent, brushes) {
     b.box(0.43 - 0.133 * i, 1.788 - 0.098 * i, 0.459, 0.188, 0.144, 0.041, leather, 'cloth', 0.76);
     b.box(0.443 - 0.133 * i, 1.838 - 0.098 * i, 0.482, 0.116, 0.039, 0.023, 0xb96630);
   }
-  b.mesh(parent, brushes.lit);
+  return b.mesh(parent, brushes.lit);
 }
 
 function arm(parent, brushes, sign) {
@@ -238,13 +239,22 @@ export function merchant(scene, brushes) {
   const local = group(base, 0, -tableY, 0);
   const lift = group(local),
     body = group(lift);
-  torso(body, brushes);
+  let jacket = torso(body, brushes, 0);
   const { pivot, grin, eyes } = face(body, brushes);
+  let cap = hat(pivot, brushes, 0);
   const left = arm(local, brushes, -1),
     right = arm(local, brushes, 1);
   brushes.contact(local, 0, tableY + 0.009, 0.57, 1.91, 0.705, 0.62);
   return {
     base,
+    dress(index) {
+      jacket.removeFromParent();
+      jacket.geometry.dispose();
+      cap.removeFromParent();
+      cap.traverse((object) => object.geometry?.dispose());
+      jacket = torso(body, brushes, index);
+      cap = hat(pivot, brushes, index);
+    },
     tick(t, anim, gaze, still) {
       const { shake, throwing, win, lose, draw, reveal, phase, fidget } = anim;
       const amt = still ? 0 : 1;
@@ -285,12 +295,13 @@ export function merchant(scene, brushes) {
   };
 }
 
-export function playerArm(camera, brushes) {
+export function playerArm(camera, brushes, index) {
+  const coat = outfits[index]?.coat ?? [0x1f6b87, 0x119294, 0x33c7b8];
   const hand = group(camera);
   const b = new Batch();
-  b.box(0, -0.31, 0.003, 0.287, 0.48, 0.31, 0x1f6b87, 'cloth');
-  b.box(0, -0.103, 0, 0.303, 0.159, 0.325, 0x119294, 'cloth', 0.91);
-  b.box(0, -0.146, 0, 0.318, 0.039, 0.334, 0x33c7b8);
+  b.box(0, -0.31, 0.003, 0.287, 0.48, 0.31, coat[0], 'cloth');
+  b.box(0, -0.103, 0, 0.303, 0.159, 0.325, coat[1], 'cloth', 0.91);
+  b.box(0, -0.146, 0, 0.318, 0.039, 0.334, coat[2]);
   b.box(0, -0.032, 0, 0.314, 0.036, 0.334, 0x9b4e28);
   b.box(0, 0.027, 0, 0.294, 0.086, 0.315, 0xb46736, 'cloth');
   b.box(0, 0.038, 0.16, 0.103, 0.07, 0.023, gold);

@@ -1,3 +1,4 @@
+import { outfits } from './outfits.js';
 import { seeded } from './voxels.js';
 
 // Low-resolution art stays on a strict pixel grid, including sloped edges.
@@ -441,14 +442,16 @@ function shears() {
   return canvas;
 }
 
-function portrait(merchant) {
+function portrait(merchant, style = 0) {
+  const dye = outfits[style];
+  const hex = (n) => '#' + n.toString(16).padStart(6, '0');
   const { canvas, rect, dot, rim } = art(22);
   const hair = merchant ? '#643119' : '#412534',
     warm = '#e69759',
     skin = '#ffc085',
     shade = '#ac593b';
-  rect(3, 17, 16, 5, merchant ? '#046059' : '#117d98');
-  rect(4, 17, 14, 4, merchant ? '#169e78' : '#25ccd1');
+  rect(3, 17, 16, 5, merchant ? hex(dye.coat[0]) : '#117d98');
+  rect(4, 17, 14, 4, merchant ? hex(dye.coat[2]) : '#25ccd1');
   rect(8, 18, 6, 3, merchant ? '#e83a29' : '#cf733d');
   rect(4, 4, 14, 14, hair);
   rect(5, 6, 12, 10, warm);
@@ -462,11 +465,11 @@ function portrait(merchant) {
     rect(7, 13, 8, 2, '#87431b');
     rect(9, 11, 4, 3, '#dc7742');
     rect(9, 11, 3, 2, skin);
-    rect(4, 2, 14, 5, '#b86018');
-    rect(5, 1, 12, 4, '#ffcb4a');
-    rect(4, 4, 14, 2, '#df3424');
-    rect(1, 6, 20, 2, '#ce6a11');
-    rect(1, 6, 19, 1, '#ffdf66');
+    rect(4, 2, 14, 5, hex(dye.hat[0]));
+    rect(5, 1, 12, 4, hex(dye.hat[1]));
+    rect(4, 4, 14, 2, hex(dye.band[1]));
+    rect(1, 6, 20, 2, hex(dye.hat[0]));
+    rect(1, 6, 19, 1, hex(dye.hat[2]));
     rect(15, 3, 2, 2, '#4ba72b');
   } else {
     rect(5, 15, 12, 3, warm);
@@ -608,6 +611,7 @@ export function graphics() {
   return {
     items: [rock(), paper(), shears()],
     them: portrait(true),
+    outfits: outfits.map((_, i) => portrait(true, i).toDataURL()),
     you: portrait(false),
     logo: wordmark(),
   };

@@ -1,3 +1,4 @@
+import { friendsUI } from './friends.js';
 import { world } from './world.js';
 import { Match, MOVES, TARGET } from './match.js';
 import { graphics, scoreboardTexture, stoneTexture } from './art.js';
@@ -16,8 +17,9 @@ const status = $('#status'),
 const audio = $('#audio'),
   fullscreen = $('#fullscreen'),
   rematch = $('#rematch');
-const match = new Match(),
+const solo = new Match(),
   sound = new Sound();
+let match = solo;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const aim = { x: 0, y: 0 };
 const imgs = graphics(),
@@ -31,8 +33,17 @@ setImage('#logo', imgs.logo);
 document.querySelector('link[rel=icon]').href = imgs.them.toDataURL();
 app.style.setProperty('--wood', 'url(' + scoreboardTexture() + ')');
 app.style.setProperty('--stone', 'url(' + stoneTexture() + ')');
-for (const row of all('.gems'))
-  for (let i = 0; i < TARGET; i++) row.appendChild(document.createElement('i'));
+let goal = TARGET;
+function setGoal(target) {
+  goal = target;
+  app.dataset.goal = goal;
+  $('#goal span').textContent = 'First to ' + goal;
+  for (const row of all('.gems')) {
+    row.replaceChildren();
+    for (let i = 0; i < goal; i++) row.appendChild(document.createElement('i'));
+  }
+}
+setGoal(TARGET);
 let scene,
   renderRequired = true,
   lastDraw = 0,
@@ -152,11 +163,94 @@ function updateBoard() {
     if (label.textContent !== String(score) && score) pop(label, true);
     label.textContent = score;
     const slots = $('#' + side + 'Gems').children;
-    for (let i = 0; i < TARGET; i++) slots[i].classList.toggle('lit', i < score);
+    for (let i = 0; i < goal; i++) slots[i].classList.toggle('lit', i < score);
   }
   $('#round').textContent = match.round;
 }
+const friends = friendsUI({ imgs, itemSource, sound, toast, talk, onChange: syncRoom });
+let soloAt = 0;
+function syncRoom(room, start = false) {
+  if (!room || start) {
+    if (room && match === solo) soloAt = now;
+    if (!room) solo.since += now - soloAt;
+    match = room ? new Match() : solo;
+    app.classList.toggle('is-online', !!room);
+    setGoal(room ? room.duel.goal : TARGET);
+    const name = room ? room.friend.name : 'Villager';
+    $('.merchant .name').textContent = name;
+    $('.merchantPick span').textContent = name;
+    $('#avatarYou').src = room ? imgs.outfits[room.me.skin] : imgs.you.toDataURL();
+    $('#avatarRival').src = room ? imgs.outfits[room.friend.skin] : imgs.them.toDataURL();
+    $('#guide').textContent = room
+      ? 'You are on the left. Play against ' +
+        name +
+        '. Choose a move with 1, 2 or 3. First to ' +
+        goal +
+        ' points wins. Press C for quick chat or P for the room menu.'
+      : 'Play rock paper scissors against the villager or a friend. Choose a move with 1, 2 or 3. First to 5 points wins. Press P to play a friend.';
+    scene?.dress(room?.me.skin, room?.friend.skin);
+    speech.hidden = notice.hidden = true;
+    $('#effects').replaceChildren();
+    lastPhase = '';
+    lastBeat = -1;
+    renderRequired = true;
+    rematch.disabled = false;
+    $('#rematch span').textContent = 'Rematch';
+    nextLine = now + 15900;
+    for (const pick of picks) pick.hidden = true;
+    sound.stop();
+  }
+  if (room) {
+    room.duel.frame(match, room.clock, now);
+    const s = room.duel.state;
+    $('.merchant').classList.toggle('ready', !!s.locks[1 - room.seat]);
+    if (s.votes[1 - room.seat] && !s.votes[room.seat] && match.phase === 'finished')
+      talk('Rematch?', 2600);
+  } else $('.merchant').classList.remove('ready');
+  updatePhase();
+  if (match.phase === 'finished') updateRematch();
+  if (room && start && match.phase === 'ready') {
+    status.textContent =
+      'Playing ' +
+      room.friend.name +
+      '. Round ' +
+      match.round +
+      '. First to ' +
+      goal +
+      '. Choose your move.';
+  }
+}
+function updateRematch() {
+  const room = friends.room;
+  if (!room) return;
+  const s = room.duel.state;
+  const voted = s.votes[room.seat];
+  rematch.disabled = !room.paired || voted;
+  $('#rematch span').textContent = voted
+    ? 'Waiting…'
+    : s.votes[1 - room.seat]
+      ? 'Accept rematch'
+      : 'Rematch';
+  $('#finalScore').textContent =
+    'Final ' +
+    match.you +
+    ' – ' +
+    match.them +
+    '  ·  Matches ' +
+    s.wins[room.seat] +
+    ' – ' +
+    s.wins[1 - room.seat];
+}
 function select(index) {
+  if (friends.modal || match.phase !== 'ready') return;
+  const room = friends.room;
+  if (room) {
+    sound.start();
+    if (!room.play(index)) return;
+    sound.note(357, 0, 0.17, 'triangle', 0.4, 530);
+    speech.hidden = notice.hidden = true;
+    return;
+  }
   if (!match.play(index, now, motion.matches)) return;
   sound.start();
   speech.hidden = notice.hidden = true;
@@ -165,6 +259,15 @@ function select(index) {
   updatePhase();
 }
 function reset() {
+  if (friends.modal) return;
+  if (friends.room) {
+    if (match.phase === 'finished') {
+      sound.start();
+      if (friends.room.rematch() && match.phase === 'finished')
+        status.textContent = 'Rematch requested.';
+    }
+    return;
+  }
   const end = match.phase === 'finished';
   match.reset();
   sound.stop();
@@ -217,11 +320,23 @@ function updatePhase() {
   if (phase === 'result' || phase === 'finished') {
     app.dataset.outcome = result === 1 ? 'win' : result === 0 ? 'tie' : 'loss';
   } else delete app.dataset.outcome;
-  if (phase === 'count' || phase === 'shoot') {
+  if (phase === 'locked') {
+    for (const pick of picks) pick.hidden = true;
+    updateBoard();
+    call.textContent = 'Move locked!';
+    if (friends.room)
+      status.textContent =
+        MOVES[match.player] + ' locked in. Waiting for ' + friends.room.friend.name + '.';
+  } else if (phase === 'count' || phase === 'shoot') {
+    speech.hidden = notice.hidden = true;
+    if (match.beat === 0 && friends.room)
+      status.textContent = 'Both moves locked in. Rock, paper, scissors…';
     call.textContent = ['ROCK…', 'PAPER…', 'SCISSORS…', 'SHOOT!'][match.beat];
     sound.cue(match.beat);
     if (phase === 'shoot') showChoices();
   } else if (phase === 'result') {
+    if (picks[0].hidden) showChoices();
+    friends.refresh();
     call.textContent = verdict;
     sound.cue(type);
     burst(false, result);
@@ -229,7 +344,9 @@ function updatePhase() {
     status.textContent =
       'You chose ' +
       MOVES[match.player] +
-      '. Villager chose ' +
+      '. ' +
+      (friends.room?.friend.name || 'Villager') +
+      ' chose ' +
       MOVES[match.rival] +
       '. ' +
       verdict +
@@ -238,24 +355,27 @@ function updatePhase() {
       ' to ' +
       match.them +
       '.';
-    if (match.round % 2 === 0 || result === 0)
+    if (!friends.room && (match.round % 2 === 0 || result === 0))
       talk(replies[type][lineIndex++ % replies[type].length], 1920);
   } else {
     for (const pick of picks) pick.hidden = true;
     if (phase === 'finished') {
+      updateBoard();
       call.textContent = verdict;
       $('#finalScore').textContent = 'Final score  ' + match.you + ' – ' + match.them;
       speech.hidden = true;
       status.textContent =
         'Match over. ' + verdict + ' Final score ' + match.you + ' to ' + match.them + '. Rematch?';
-      rematch.focus({ preventScroll: true });
+      updateRematch();
+      friends.refresh();
+      if (!friends.modal) rematch.focus({ preventScroll: true });
       if (result === 1) {
         burst(true, 1);
         sound.cue('champion');
       } else {
         burst(false, -1);
         sound.cue('runner');
-        talk('That was a good trade!', 3050);
+        if (!friends.room) talk('That was a good trade!', 3050);
       }
     } else {
       updateBoard();
@@ -307,6 +427,7 @@ document.addEventListener('webkitfullscreenchange', syncFull);
 $('#restart').addEventListener('click', reset);
 rematch.addEventListener('click', reset);
 document.addEventListener('keydown', (event) => {
+  if (friends.handleKey(event)) return;
   if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
   if (event.repeat) {
     if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
@@ -334,12 +455,16 @@ app.addEventListener(
 );
 app.addEventListener('pointerleave', () => (aim.x = aim.y = 0));
 app.addEventListener('click', (e) => {
-  if (e.target.closest('button') || match.phase !== 'ready') return;
+  if (e.target.closest('button,dialog') || match.phase !== 'ready') return;
   if (
     Math.abs(e.clientX - innerWidth / 2) < Math.min(innerHeight * 0.168, innerWidth * 0.35) &&
     e.clientY > innerHeight * 0.235 &&
     e.clientY < innerHeight * 0.65
   ) {
+    if (friends.room) {
+      e.stopPropagation();
+      return friends.toggleQuick();
+    }
     talk(intro[lineIndex++ % intro.length]);
     sound.start();
     sound.cue('hmm');
@@ -354,14 +479,20 @@ function loop(ts) {
   const elapsed = last ? ts - last : 0;
   last = ts;
   now += Math.max(0, elapsed);
-  match.advance(now);
+  const room = friends.room;
+  if (room) room.duel.frame(match, room.clock, now);
+  else match.advance(now);
   updatePhase();
   if (now > hideNotice && !notice.hidden) notice.hidden = true;
   if (now > hideSpeech && !speech.hidden) speech.hidden = true;
-  if (now > nextLine && match.phase === 'ready' && !motion.matches)
+  if (!room && !friends.modal && now > nextLine && match.phase === 'ready' && !motion.matches)
     talk(intro[lineIndex++ % intro.length]);
   // Resting poses need fewer frames than a live reveal, especially on high-refresh displays.
-  const frameInterval = match.phase === 'ready' || match.phase === 'finished' ? 31 : 14;
+  const frameInterval = friends.modal
+    ? 82
+    : ['ready', 'locked', 'finished'].includes(match.phase)
+      ? 31
+      : 14;
   if (renderRequired || (!motion.matches && now - lastDraw >= frameInterval)) {
     lastDraw = now;
     scene?.render(now, match, aim, motion.matches, !speech.hidden);
@@ -390,5 +521,6 @@ function run() {
     } else sound.stop();
   });
   loop(performance.now());
+  friends.init();
 }
 run();
