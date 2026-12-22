@@ -850,3 +850,79 @@
     transform: none !important;
   }
 }
+
+/* A tap-ready, prefilled room invitation with a visible manual-code backup. */
+#invite > label {
+  margin-bottom: 7px;
+}
+#inviteLink {
+  font: clamp(12px, 3.25vw, 16px) / 1 var(--small) !important;
+  text-align: left !important;
+  letter-spacing: 0 !important;
+  padding-left: 9px !important;
+  color: #11553b !important;
+}
+#inviteHelp {
+  font-size: 20px;
+  line-height: 1.08;
+  margin: 7px 0 4px;
+  color: #65401f;
+}
+#inviteHelp.unavailable {
+  color: #8e301e;
+}
+#codeFallback {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  color: #704022;
+  min-height: 38px;
+}
+#codeText {
+  font: 13px/1 var(--head);
+  letter-spacing: 0.08em;
+  color: #16523b;
+  margin-left: 4px;
+}
+#copyLink {
+  min-width: 112px;
+  min-height: 48px;
+  padding-inline: 10px;
+  font-size: 22px;
+}
+#copyLink:disabled {
+  cursor: default;
+  filter: saturate(0.3) brightness(0.85);
+}
+#copyLink svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 465px) {
+  #inviteHelp {
+    font-size: 19px;
+  }
+  #copyLink {
+    min-width: 93px;
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 21px;
+  }
+}
+@media (max-height: 510px) and (min-width: 466px) {
+  #table:has(#invite:not([hidden])) #matchRules {
+    grid-column: 2;
+  }
+  #inviteHelp {
+    font-size: 18px;
+    margin: 3px 0;
+  }
+  #codeFallback {
+    min-height: 28px;
+  }
+  #copyLink {
+    min-height: 40px;
+  }
+}

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assemble } from '../src/bundle.js';
+import { makeInviteURL } from '../src/invite.js';
 
 test('a saved game invite is the standalone build with just its six-character code added', async () => {
   const src = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -23,4 +24,16 @@ test('a saved game invite is the standalone build with just its six-character co
   assert.ok(invite.replace('content="AZ39NC"', 'content=""') === src);
   assert.ok(!/<(?:link|script|img) [^>]*(?:src|href)="https?:/i.test(shell));
   assert.ok(css.includes('data:font/woff2;base64,'));
+});
+
+test('a link opens the same HTTPS page directly into the join screen', () => {
+  assert.equal(
+    makeInviteURL('https://play.example/game?temporary=secret#old', 'AZ39NC'),
+    'https://play.example/game#team=AZ39NC',
+  );
+  assert.equal(makeInviteURL('https://play.example/', 'ABC234'), 'https://play.example/#team=ABC234');
+  assert.equal(makeInviteURL('file:///Users/player/game.html', 'AZ39NC'), null);
+  assert.equal(makeInviteURL('http://localhost:8080/', 'AZ39NC'), null);
+  assert.equal(makeInviteURL('https://play.example/', 'BAD001'), null);
+  assert.equal(makeInviteURL('https://name:secret@play.example/', 'AZ39NC'), null);
 });

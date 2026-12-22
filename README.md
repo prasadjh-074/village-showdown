@@ -5,12 +5,12 @@ Open **dist/index.html** in a modern browser. The game includes its own 3D villa
 ## Play a friend
 
 1. Select **Play a friend**, choose a nickname and hat, and choose a target of 3, 5 or 7 points.
-2. Select **Create room** and keep the tab open. Use **Copy** to share the six-character team code privately.
-3. If your friend has this version of the game, they can choose **Play a friend**, enter the code and select **Join**. If they need the game, use **Save invite file** and send that HTML file. It opens with the code already filled in. Open it in a browser that can run JavaScript, outside any messaging app’s file preview.
+2. Select **Create room** and keep the tab open. On a public HTTPS site, use **Copy link** to share a direct join link. If link copying is unavailable, share the six-character code with **Copy code**.
+3. Your friend can tap the link to open the game with the code filled in, then select **Join room**. They can also choose **Play a friend** and enter the code. If they need a copy of the game, use **Save invite file** and send that HTML file. It opens with the code already filled in. Open it in a browser that can run JavaScript, outside any messaging app’s file preview.
 4. Check the two nicknames and select **Ready up** on both devices. Pick a move each round. Once both picks are locked, the hands count down and both choices appear together. A draw awards no points.
 5. Choose **Rematch** and have the other player accept. The round scores reset and match wins carry over until one player leaves the room.
 
-The room button opens the current connection status, match wins, the last five rounds and the leave control. Use quick chat for preset reactions. Each room has two seats. Only share the code or invite file with the intended opponent.
+The room button opens the current connection status, match wins, the last five rounds and the leave control. Use quick chat for preset reactions. Each room has two seats. Only share the link, code or invite file with the intended opponent.
 
 ## Play solo
 
@@ -50,7 +50,7 @@ npm run build
 npm test
 ```
 
-The build writes a single portable **dist/index.html**. To self-host, serve that file from a static HTTPS site. Appending a fragment such as `#team=ABC234` opens the guest form for that code. A private website still needs an invite file for visitors without access.
+The build writes a single portable **dist/index.html**. To self-host, serve that file from a public HTTPS site. Invite links use a fragment such as `#team=ABC234` to open the guest form with the code filled in. A private website still needs an invite file for visitors without access.
 
 ## Project map
 

@@ -3,6 +3,7 @@ import { assemble } from './bundle.js';
 import { isCode, normalize, validProfile, lines, skins, goals } from './duel.js';
 import { MOVES, TARGET } from './match.js';
 import { Room, resumeRoom } from './room.js';
+import { makeInviteURL } from './invite.js';
 
 const byId = (id) => document.getElementById(id);
 const names = [
@@ -319,7 +320,17 @@ export function friendsUI({ imgs, itemSource, sound, toast, talk, onChange }) {
       end = r.link === 'ended';
     const titles = { retry: 'Reconnecting', paused: 'Disconnected', ended: 'Room closed' };
     show('table', titles[r.link] || (started ? 'Match room' : 'Friend lobby'));
-    byId('code').value = r.code;
+    const link = makeInviteURL(location.href, r.code);
+    byId('inviteLink').value = link || '';
+    byId('copyLink').disabled = !link;
+    byId('copyLink').title = link
+      ? 'Copy a link that opens the join screen'
+      : 'Invite links need the game hosted on HTTPS';
+    byId('inviteHelp').textContent = link
+      ? 'Your friend can tap the link to open the game with this room ready to join.'
+      : 'Publish the game on an HTTPS website to make a link. You can still share the code below.';
+    byId('inviteHelp').classList.toggle('unavailable', !link);
+    byId('codeText').textContent = r.code;
     byId('invite').hidden = started || end || retrying;
     byId('sendFile').hidden = !waiting;
     byId('matchRules').textContent =
@@ -361,25 +372,53 @@ export function friendsUI({ imgs, itemSource, sound, toast, talk, onChange }) {
     byId('confirmExit').hidden = !confirming;
     history();
   }
-  async function copy() {
-    const input = byId('code');
-    const code = room.code;
+  async function copyValue(value, input, success, fallback) {
+    if (!value || !input) return;
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(value);
     } catch {
       input.focus();
       input.select();
-      input.setSelectionRange(0, code.length);
+      input.setSelectionRange(0, value.length);
       let copied = false;
       try {
         copied = document.execCommand('copy');
       } catch {}
       if (!copied) {
-        message('Code selected. Copy it to share with a friend.');
+        message(fallback);
         return;
       }
     }
-    if (room?.code === code) message('Team code copied!', true);
+    message(success, true);
+  }
+  async function copyCode() {
+    const code = room?.code;
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      message('Team code copied!', true);
+      return;
+    } catch {}
+    const codeText = byId('codeText');
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(codeText);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {}
+    if (copied) selection.removeAllRanges();
+    message(copied ? 'Team code copied!' : 'Select the displayed code and copy it.', copied);
+  }
+  function copyLink() {
+    copyValue(
+      byId('inviteLink').value,
+      byId('inviteLink'),
+      'Invite link copied! Send it to your friend.',
+      'Select the invite link and copy it.',
+    );
   }
   function download() {
     if (!isCode(room?.code)) return;
@@ -489,8 +528,9 @@ export function friendsUI({ imgs, itemSource, sound, toast, talk, onChange }) {
     begin(code);
   });
   for (const input of [nickname, team]) input.addEventListener('input', () => message());
-  byId('copy').addEventListener('click', copy);
-  byId('code').addEventListener('click', (e) => e.currentTarget.select());
+  byId('copy').addEventListener('click', copyCode);
+  byId('copyLink').addEventListener('click', copyLink);
+  byId('inviteLink').addEventListener('click', (e) => e.currentTarget.select());
   byId('download').addEventListener('click', download);
   ready.addEventListener('click', () => {
     chirp();

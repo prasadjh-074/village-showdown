@@ -90,14 +90,23 @@
       </div>
       <div id="table" hidden>
         <div id="invite">
-          <label for="code">Team code</label>
+          <label for="inviteLink">Invite link</label>
           <div class="inline">
-            <input readonly id="code" spellcheck="false" aria-label="Team code" />
-            <button class="slab" id="copy" type="button">
+            <input readonly id="inviteLink" spellcheck="false" aria-label="Invite link" />
+            <button class="slab green" id="copyLink" type="button">
               <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path fill-rule="evenodd" d="M0 4h11v12H0zM2 6v8h7V6zM4 0h12v12h-3v-2h1V2H6v1H4z" /></svg
-              ><span>Copy</span>
+                <path
+                  d="M6 1h4v2h2v2h2v4h-2v2h-2v2H6v-2H4V9H2V5h2V3h2zM5 6H3v2h2v2h2v2h2v-2h2V8h2V6h-2V4h-2v2H7V4H5z"
+                /></svg
+              ><span>Copy link</span>
             </button>
+          </div>
+          <div id="inviteHelp" role="status">
+            Your friend can tap the link to open the game with this room ready to join.
+          </div>
+          <div id="codeFallback">
+            <span>Code <b id="codeText"></b></span>
+            <button class="textButton" id="copy" type="button">Copy code</button>
           </div>
           <div id="sendFile">
             <span>Friend needs the game?</span>
